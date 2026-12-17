@@ -12,12 +12,40 @@ import Footer from './components/Footer.jsx'
 import LoadingOverlay from './components/LoadingOverlay.jsx'
 import UserDashboard from './components/UserDashboard.jsx'
 import { lenisRef, scrollToHash } from './lib/lenisStore.js'
+import { auth, signInWithFacebook, signInWithGoogle } from './firebaseConfig.js'
+import { onAuthStateChanged, signOut } from 'firebase/auth'
 
 gsap.registerPlugin(ScrollTrigger)
 
 export default function App() {
   const [dashboardOpen, setDashboardOpen] = useState(false)
   const [user, setUser] = useState(null)
+  const [loadingOverlayKey, setLoadingOverlayKey] = useState(0)
+  const [exitError, setExitError] = useState('')
+  const [signingOut, setSigningOut] = useState(false)
+
+  const handleExit = async () => {
+    setExitError('')
+    setSigningOut(true)
+    try {
+      await signOut(auth)
+    } catch (error) {
+      setExitError(error?.message || 'Could not sign out. Please try again.')
+    } finally {
+      setSigningOut(false)
+    }
+  }
+
+  useEffect(() => {
+    const handlePageShow = (event) => {
+      if (event.persisted) {
+        setLoadingOverlayKey((key) => key + 1)
+      }
+    }
+
+    window.addEventListener('pageshow', handlePageShow)
+    return () => window.removeEventListener('pageshow', handlePageShow)
+  }, [])
 
   useEffect(() => {
     // Lenis fluid scrolling, driven by GSAP's ticker so ScrollTrigger stays in sync
@@ -135,35 +163,78 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    const openDashboard = (event) => {
-      const account = event.detail?.account
-      if (!account) return
-      setUser(account)
-      setDashboardOpen(true)
-    }
+    const unsubscribe = onAuthStateChanged(auth, (signedInUser) => {
+      if (!signedInUser) {
+        setUser(null)
+        setDashboardOpen(false)
+        return
+      }
 
-    window.addEventListener('lunchbox:auth-success', openDashboard)
-    return () => window.removeEventListener('lunchbox:auth-success', openDashboard)
+      setUser({
+        name: signedInUser.displayName || signedInUser.email?.split('@')[0] || 'Food explorer',
+        email: signedInUser.email,
+        photoURL: signedInUser.photoURL || signedInUser.providerData.find((profile) => profile.photoURL)?.photoURL,
+      })
+      setDashboardOpen(true)
+    })
+
+    return unsubscribe
   }, [])
 
-  if (dashboardOpen) {
-    return <UserDashboard user={user} onExit={() => setDashboardOpen(false)} />
-  }
+  useEffect(() => {
+    const handleAuthRequest = async (event) => {
+      const { provider } = event.detail || {}
+      const signIn = provider === 'google'
+        ? signInWithGoogle
+        : provider === 'facebook'
+          ? signInWithFacebook
+          : null
+
+      if (!signIn) return
+
+      try {
+        const { user: signedInUser } = await signIn()
+        setUser({
+          name: signedInUser.displayName || signedInUser.email?.split('@')[0] || 'Food explorer',
+          email: signedInUser.email,
+          photoURL: signedInUser.photoURL || signedInUser.providerData.find((profile) => profile.photoURL)?.photoURL,
+        })
+        setDashboardOpen(true)
+      } catch (error) {
+        const message = error?.code === 'auth/popup-closed-by-user'
+          ? 'Sign-in was cancelled.'
+          : error?.message || 'Sign-in could not be completed.'
+        window.dispatchEvent(new CustomEvent('lunchbox:auth-error', { detail: { message } }))
+      }
+    }
+
+    window.addEventListener('lunchbox:auth-request', handleAuthRequest)
+    return () => window.removeEventListener('lunchbox:auth-request', handleAuthRequest)
+  }, [])
 
   return (
     <>
-      <LoadingOverlay />
-      <div className="overflow-x-hidden pt-[76px]">
-        <Navbar />
-        <main>
-          <Hero />
-          <Features />
-          <MenuShowcase />
-          <Testimonials />
-          <AppPromo />
-        </main>
-        <Footer />
-      </div>
+      <LoadingOverlay key={loadingOverlayKey} />
+      {dashboardOpen ? (
+        <UserDashboard
+          user={user}
+          onExit={handleExit}
+          exitError={exitError}
+          signingOut={signingOut}
+        />
+      ) : (
+        <div className="overflow-x-hidden pt-[76px]">
+          <Navbar />
+          <main>
+            <Hero />
+            <Features />
+            <MenuShowcase />
+            <Testimonials />
+            <AppPromo />
+          </main>
+          <Footer />
+        </div>
+      )}
     </>
   )
 }

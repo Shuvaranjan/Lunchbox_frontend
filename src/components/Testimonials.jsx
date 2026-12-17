@@ -42,9 +42,9 @@ export default function Testimonials() {
           <div className="absolute inset-0 -z-0 translate-x-4 translate-y-4 rounded-[3rem] bg-brand" />
           <div className="relative aspect-square overflow-hidden rounded-[3rem] bg-brand-light">
             <Img
-              src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80"
-              alt="Customer enjoying a LUNCHBOX burger"
-              fallback="🍔"
+              src="https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=800&h=800&q=80"
+              alt="Bengali-style meal with rice and curries"
+              fallback="🍛"
               className="h-full w-full"
             />
           </div>

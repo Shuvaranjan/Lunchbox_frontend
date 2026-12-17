@@ -51,7 +51,11 @@ export default function AuthModal({ open, onClose }) {
   }
 
   const sendAuthRequest = (detail) => {
-    setMessage('Authentication backend is not connected yet. Connect it to continue.')
+    setMessage(
+      detail.provider === 'google' || detail.provider === 'facebook'
+        ? 'Connecting to your account...'
+        : 'Authentication backend is not connected yet. Connect it to continue.'
+    )
     window.dispatchEvent(new CustomEvent('lunchbox:auth-request', { detail }))
   }
 

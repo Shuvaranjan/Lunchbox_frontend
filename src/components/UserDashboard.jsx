@@ -26,18 +26,20 @@ import {
   TrendingUp,
   UtensilsCrossed,
 } from 'lucide-react'
+import ProfileAvatar from './ProfileAvatar.jsx'
+import formatINR from '../lib/formatINR.js'
 
 const categories = ['All', 'Pizza', 'Desserts', 'Beverages']
 
 const foods = [
-  { name: 'Truffle Mushroom Pizza', category: 'Pizza', description: 'Creamy truffle sauce and roasted mushrooms.', price: 12.99, rating: 4.8, image: 'photo-1579751626657-72bc17010498', emoji: '🍕' },
-  { name: 'Crispy Chicken Bowl', category: 'Bowls', description: 'Crispy chicken, greens and sesame rice.', price: 10.49, rating: 4.9, image: 'photo-1547592180-85f173990554', emoji: '🥗' },
-  { name: 'Salmon Sushi Set', category: 'Beverages', description: 'Fresh salmon rolls with ginger and wasabi.', price: 15.99, rating: 4.8, image: 'photo-1579871494447-9811cf80d66c', emoji: '🍣' },
-  { name: 'Chocolate Lava Cake', category: 'Desserts', description: 'Warm chocolate cake with a gooey center.', price: 6.99, rating: 4.7, image: 'photo-1624353365286-3f8d62daad51', emoji: '🍰' },
-  { name: 'Margherita Pizza', category: 'Pizza', description: 'Basil, mozzarella and ripe tomatoes.', price: 11.49, rating: 4.8, image: 'photo-1574071318508-1cdbab80d002', emoji: '🍕' },
-  { name: 'Green Power Bowl', category: 'Bowls', description: 'Avocado, chickpeas and fresh seasonal greens.', price: 9.99, rating: 4.6, image: 'photo-1512621776951-a57141f2eefd', emoji: '🥬' },
-  { name: 'Berry Cheesecake', category: 'Desserts', description: 'Silky cheesecake topped with fresh berries.', price: 7.49, rating: 4.8, image: 'photo-1565958011703-44f9829ba187', emoji: '🍰' },
-  { name: 'Tuna Poke Bowl', category: 'Bowls', description: 'Ahi tuna, edamame and sushi rice.', price: 13.49, rating: 4.9, image: 'photo-1547592180-85f173990554', emoji: '🍚' },
+  { name: 'Truffle Mushroom Pizza', category: 'Pizza', description: 'Creamy truffle sauce and roasted mushrooms.', price: 449, rating: 4.8, image: 'photo-1579751626657-72bc17010498', emoji: '🍕' },
+  { name: 'Crispy Chicken Bowl', category: 'Bowls', description: 'Crispy chicken, greens and sesame rice.', price: 349, rating: 4.9, image: 'photo-1547592180-85f173990554', emoji: '🥗' },
+  { name: 'Salmon Sushi Set', category: 'Beverages', description: 'Fresh salmon rolls with ginger and wasabi.', price: 699, rating: 4.8, image: 'photo-1579871494447-9811cf80d66c', emoji: '🍣' },
+  { name: 'Chocolate Lava Cake', category: 'Desserts', description: 'Warm chocolate cake with a gooey center.', price: 199, rating: 4.7, image: 'photo-1624353365286-3f8d62daad51', emoji: '🍰' },
+  { name: 'Margherita Pizza', category: 'Pizza', description: 'Basil, mozzarella and ripe tomatoes.', price: 299, rating: 4.8, image: 'photo-1574071318508-1cdbab80d002', emoji: '🍕' },
+  { name: 'Green Power Bowl', category: 'Bowls', description: 'Avocado, chickpeas and fresh seasonal greens.', price: 249, rating: 4.6, image: 'photo-1512621776951-a57141f2eefd', emoji: '🥬' },
+  { name: 'Berry Cheesecake', category: 'Desserts', description: 'Silky cheesecake topped with fresh berries.', price: 249, rating: 4.8, image: 'photo-1565958011703-44f9829ba187', emoji: '🍰' },
+  { name: 'Tuna Poke Bowl', category: 'Bowls', description: 'Ahi tuna, edamame and sushi rice.', price: 499, rating: 4.9, image: 'photo-1547592180-85f173990554', emoji: '🍚' },
 ]
 
 const statusCards = [
@@ -47,12 +49,13 @@ const statusCards = [
 ]
 
 const recentOrders = [
-  { date: 'Today, 12:42 PM', restaurant: 'LUNCHBOX Kitchen', item: 'Crispy Chicken Bowl', price: '$10.49', status: 'On the way' },
-  { date: 'Yesterday, 7:18 PM', restaurant: 'LUNCHBOX Kitchen', item: 'Truffle Mushroom Pizza', price: '$12.99', status: 'Delivered' },
-  { date: 'Oct 22, 1:05 PM', restaurant: 'Sushi House', item: 'Salmon Sushi Set', price: '$15.99', status: 'Delivered' },
+  { date: 'Today, 12:42 PM', restaurant: 'LUNCHBOX Kitchen', item: 'Crispy Chicken Bowl', price: 349, status: 'On the way' },
+  { date: 'Yesterday, 7:18 PM', restaurant: 'LUNCHBOX Kitchen', item: 'Truffle Mushroom Pizza', price: 449, status: 'Delivered' },
+  { date: 'Oct 22, 1:05 PM', restaurant: 'Sushi House', item: 'Salmon Sushi Set', price: 699, status: 'Delivered' },
 ]
 
 const imageUrl = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=700&q=80`
+const deliveryFee = 49
 
 function LogoMark() {
   return (
@@ -81,7 +84,7 @@ function MiniMap({ large = false }) {
   )
 }
 
-export default function UserDashboard({ user, onExit }) {
+export default function UserDashboard({ user, onExit, exitError, signingOut }) {
   const [activeNav, setActiveNav] = useState('Home')
   const [activeCategory, setActiveCategory] = useState('All')
   const [foodSearch, setFoodSearch] = useState('')
@@ -101,7 +104,7 @@ export default function UserDashboard({ user, onExit }) {
   const [profileImage, setProfileImage] = useState('')
   const fileInputRef = useRef(null)
   const displayName = profileName || user?.name || 'Food explorer'
-  const initials = displayName.split(/\s+/).filter(Boolean).map((part) => part[0]).join('').slice(0, 2).toUpperCase() || 'LB'
+  const avatarPhotoURL = profileImage || user?.photoURL
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark-theme', darkMode)
@@ -177,7 +180,7 @@ export default function UserDashboard({ user, onExit }) {
         <h3 className="mt-1 text-sm font-bold">{food.name}</h3>
         <p className="mt-1 line-clamp-2 text-[11px] leading-5 text-ink/55">{food.description}</p>
         <div className="mt-4 flex items-center justify-between">
-          <span className="text-base font-bold">${food.price.toFixed(2)}</span>
+          <span className="text-base font-bold">{formatINR(food.price)}</span>
           <button type="button" onClick={() => addToCart(food)} className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-brand to-brand-hover px-3 py-2 text-[10px] font-bold text-white transition hover:shadow-soft"><Plus className="h-3 w-3" /> Add to Cart</button>
         </div>
       </div>
@@ -210,7 +213,7 @@ export default function UserDashboard({ user, onExit }) {
             </button>
             <div className="relative">
             <button type="button" onClick={() => setProfileOpen((value) => !value)} aria-expanded={profileOpen} className="flex items-center gap-2 rounded-full bg-white py-1.5 pl-1.5 pr-3 shadow-sm">
-              {profileImage ? <img src={profileImage} alt="" className="h-8 w-8 rounded-full object-cover" /> : <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-light text-sm font-bold text-brand-hover">{initials}</span>}
+              <ProfileAvatar name={displayName} photoURL={avatarPhotoURL} className="h-8 w-8 text-sm" />
               <span className="hidden text-left sm:block"><span className="block text-xs font-bold">{displayName}</span><span className="block text-[10px] text-ink/55">{user?.email || 'Food explorer'}</span></span>
               <ChevronDown className="hidden h-4 w-4 text-ink/50 sm:block" />
             </button>
@@ -218,7 +221,7 @@ export default function UserDashboard({ user, onExit }) {
               <div className="absolute right-0 top-full z-50 mt-3 w-72 rounded-3xl border border-beige/70 bg-white p-4 text-charcoal shadow-2xl">
                 <div className="flex items-center gap-3">
                   <button type="button" onClick={() => fileInputRef.current?.click()} className="group relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-full bg-brand-light text-lg font-bold text-brand-hover" aria-label="Change profile picture">
-                    {profileImage ? <img src={profileImage} alt="" className="h-full w-full object-cover" /> : initials}
+                    <ProfileAvatar name={displayName} photoURL={avatarPhotoURL} className="h-full w-full text-lg" />
                     <span className="absolute inset-0 hidden place-items-center bg-charcoal/60 text-white group-hover:grid"><Camera className="h-4 w-4" /></span>
                   </button>
                   <input ref={fileInputRef} type="file" accept="image/*" onChange={handleProfileImage} className="hidden" />
@@ -233,7 +236,8 @@ export default function UserDashboard({ user, onExit }) {
                   ) : (
                     <button type="button" onClick={() => setEditingName(true)} className="w-full rounded-xl px-3 py-2 text-left text-sm font-semibold transition hover:bg-brand-light">Edit profile name</button>
                   )}
-                  <button type="button" onClick={onExit} className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold text-red-600 transition hover:bg-red-50"><LogOut className="h-4 w-4" /> Exit dashboard</button>
+                  {exitError && <p className="mt-2 text-xs text-red-600" role="alert">{exitError}</p>}
+                  <button type="button" onClick={onExit} disabled={signingOut} className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-wait disabled:opacity-60"><LogOut className="h-4 w-4" /> {signingOut ? 'Signing out...' : 'Sign out'}</button>
                 </div>
               </div>
             )}
@@ -300,13 +304,13 @@ export default function UserDashboard({ user, onExit }) {
             <section className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
               <article className="rounded-3xl bg-white/80 p-6 shadow-card">
                 <div className="flex items-center justify-between"><h2 className="text-xl font-bold">Your order</h2><span className="rounded-full bg-brand-light px-3 py-1 text-xs font-bold text-brand-hover">{cart.length} items</span></div>
-                {cart.length ? <div className="mt-5 space-y-3">{cart.map((food, index) => <div key={`${food.name}-${index}`} className="flex items-center justify-between rounded-2xl bg-white/70 p-3"><div><p className="text-sm font-bold">{food.name}</p><p className="text-xs text-ink/55">{food.category}</p></div><span className="text-sm font-bold">${food.price.toFixed(2)}</span></div>)}</div> : <p className="mt-6 rounded-2xl bg-brand-light/50 p-5 text-sm text-ink/70">Your cart is empty. Open Menu to add something delicious.</p>}
+                {cart.length ? <div className="mt-5 space-y-3">{cart.map((food, index) => <div key={`${food.name}-${index}`} className="flex items-center justify-between rounded-2xl bg-white/70 p-3"><div><p className="text-sm font-bold">{food.name}</p><p className="text-xs text-ink/55">{food.category}</p></div><span className="text-sm font-bold">{formatINR(food.price)}</span></div>)}</div> : <p className="mt-6 rounded-2xl bg-brand-light/50 p-5 text-sm text-ink/70">Your cart is empty. Open Menu to add something delicious.</p>}
                 <button type="button" onClick={() => setActiveNav('Menu')} className="mt-5 rounded-full border border-beige px-4 py-2 text-xs font-bold text-brand-hover hover:border-brand">Add more items</button>
               </article>
               <article className="rounded-3xl bg-white/80 p-6 shadow-card">
                 <h2 className="text-xl font-bold">Bill & payment</h2>
                 <label className="mt-5 block text-xs font-semibold text-ink/60">Delivery address<input value={address} onChange={(event) => setAddress(event.target.value)} className="mt-2 w-full rounded-2xl border border-beige bg-white px-4 py-3 text-sm text-charcoal outline-none focus:border-brand" /></label>
-                <div className="mt-5 space-y-2 border-t border-beige/70 pt-4 text-sm"><div className="flex justify-between"><span className="text-ink/60">Subtotal</span><span>${cartTotal.toFixed(2)}</span></div><div className="flex justify-between"><span className="text-ink/60">Delivery fee</span><span>$2.00</span></div><div className="flex justify-between text-base font-bold"><span>Total</span><span>${(cartTotal + 2).toFixed(2)}</span></div></div>
+                <div className="mt-5 space-y-2 border-t border-beige/70 pt-4 text-sm"><div className="flex justify-between"><span className="text-ink/60">Subtotal</span><span>{formatINR(cartTotal)}</span></div><div className="flex justify-between"><span className="text-ink/60">Delivery fee</span><span>{formatINR(deliveryFee)}</span></div><div className="flex justify-between text-base font-bold"><span>Total</span><span>{formatINR(cartTotal + deliveryFee)}</span></div></div>
                 <button type="button" disabled={!cart.length} onClick={() => setPaymentComplete(true)} className="mt-5 w-full rounded-full bg-brand px-5 py-3 text-sm font-bold text-white transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50">{paymentComplete ? 'Payment confirmed' : 'Pay securely'}</button>
                 {paymentComplete && <p className="mt-3 flex items-center gap-2 text-xs font-semibold text-green-600"><CheckCircle2 className="h-4 w-4" /> Your order has been placed.</p>}
               </article>
@@ -337,7 +341,7 @@ export default function UserDashboard({ user, onExit }) {
           {activeNav === 'Payments' && (
             <section className="grid gap-5 lg:grid-cols-[1fr_1.2fr]">
               <form onSubmit={addPaymentMethod} className="rounded-3xl bg-white/80 p-6 shadow-card"><h2 className="text-xl font-bold">Add payment method</h2><input value={newPayment} onChange={(event) => { setNewPayment(event.target.value); setFormMessage('') }} placeholder="Card ending or UPI ID" className="mt-5 w-full rounded-2xl border border-beige bg-white px-4 py-3 text-sm text-charcoal outline-none focus:border-brand" /><button type="submit" className="mt-4 rounded-full bg-brand px-5 py-3 text-xs font-bold text-white hover:bg-brand-hover">Add method</button>{formMessage && <p className="mt-3 text-xs font-semibold text-brand-hover" role="status">{formMessage}</p>}</form>
-              <article className="rounded-3xl bg-white/80 p-6 shadow-card"><h2 className="text-xl font-bold">Saved payment methods</h2><div className="mt-4 space-y-3">{paymentMethods.map((method) => <div key={method.id} className="flex items-center justify-between rounded-2xl border border-beige/70 p-4"><div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-light text-brand"><CreditCard className="h-4 w-4" /></span><div><p className="text-sm font-bold">{method.label}</p><p className="text-xs text-ink/55">{method.type} payment</p></div></div><span className="text-xs font-bold text-green-600">Ready</span></div>)}</div><div className="mt-6 border-t border-beige/70 pt-4"><p className="text-xs font-semibold text-ink/55">Recent transaction</p><p className="mt-2 flex justify-between text-sm font-bold"><span>LUNCHBOX Kitchen</span><span>$10.49</span></p></div></article>
+              <article className="rounded-3xl bg-white/80 p-6 shadow-card"><h2 className="text-xl font-bold">Saved payment methods</h2><div className="mt-4 space-y-3">{paymentMethods.map((method) => <div key={method.id} className="flex items-center justify-between rounded-2xl border border-beige/70 p-4"><div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-light text-brand"><CreditCard className="h-4 w-4" /></span><div><p className="text-sm font-bold">{method.label}</p><p className="text-xs text-ink/55">{method.type} payment</p></div></div><span className="text-xs font-bold text-green-600">Ready</span></div>)}</div><div className="mt-6 border-t border-beige/70 pt-4"><p className="text-xs font-semibold text-ink/55">Recent transaction</p><p className="mt-2 flex justify-between text-sm font-bold"><span>LUNCHBOX Kitchen</span><span>{formatINR(recentOrders[0].price)}</span></p></div></article>
             </section>
           )}
           {activeNav !== 'Home' && <div className="mt-8 rounded-3xl border border-brand/20 bg-brand-light/30 p-5"><p className="text-sm font-semibold text-brand-hover">Quick tip</p><p className="mt-1 text-sm text-ink/70">Use the sidebar to switch between menu, tracking, returns, addresses, and payment settings.</p></div>}
@@ -372,7 +376,7 @@ export default function UserDashboard({ user, onExit }) {
             </article>
             <article className="rounded-3xl bg-white/75 p-5 shadow-[inset_0_1px_10px_rgba(255,255,255,0.8),0_10px_30px_rgba(31,41,55,0.05)] sm:p-6">
               <div className="flex items-start justify-between"><div><p className="text-xs font-semibold text-ink/55">Order analytics</p><h2 className="mt-1 text-xl font-bold">Monthly spending</h2></div><span className="rounded-full bg-green-100 px-2.5 py-1 text-[10px] font-bold text-green-600">+12.8%</span></div>
-              <div className="mt-7 flex h-36 items-end gap-3 border-b border-dashed border-ink/10 px-2">{[38, 57, 48, 76, 62, 88, 72].map((height, index) => <div key={index} className="group flex flex-1 flex-col items-center gap-2"><span className="text-[9px] text-ink/50 opacity-0 transition group-hover:opacity-100">${height}</span><div className={`w-full rounded-t-lg transition-all group-hover:bg-brand ${index === 5 ? 'bg-brand' : 'bg-orange-100'}`} style={{ height: `${height}%` }} /></div>)}</div>
+              <div className="mt-7 flex h-36 items-end gap-3 border-b border-dashed border-ink/10 px-2">{[3800, 5700, 4800, 7600, 6200, 8800, 7200].map((amount, index) => <div key={index} className="group flex flex-1 flex-col items-center gap-2"><span className="text-[9px] text-ink/50 opacity-0 transition group-hover:opacity-100">{formatINR(amount)}</span><div className={`w-full rounded-t-lg transition-all group-hover:bg-brand ${index === 5 ? 'bg-brand' : 'bg-orange-100'}`} style={{ height: `${amount / 100}%` }} /></div>)}</div>
               <div className="mt-3 flex justify-between px-1 text-[10px] text-ink/45">{['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'].map((month) => <span key={month}>{month}</span>)}</div>
             </article>
           </section>
@@ -380,7 +384,7 @@ export default function UserDashboard({ user, onExit }) {
           <section className="mt-8">
             <div className="flex flex-wrap items-center justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[.18em] text-brand-hover">For your next craving</p><h2 className="mt-1 text-2xl font-bold">Popular food items</h2></div><div className="flex items-center gap-2 overflow-x-auto rounded-full bg-white/70 p-1">{categories.map((category) => <button key={category} type="button" onClick={() => setActiveCategory(category)} className={`whitespace-nowrap rounded-full px-3 py-2 text-[11px] font-semibold transition ${activeCategory === category ? 'bg-charcoal text-white' : 'text-ink/60 hover:text-brand-hover'}`}>{category}</button>)}</div></div>
             <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {visibleFoods.map((food) => <article key={food.name} className="group overflow-hidden rounded-3xl bg-white/80 p-3 shadow-[0_10px_25px_rgba(31,41,55,0.05)] transition hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(31,41,55,0.1)]"><div className="relative overflow-hidden rounded-2xl"><img src={imageUrl(food.image)} alt={food.name} className="h-40 w-full object-cover transition duration-500 group-hover:scale-105" /><span className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[10px] font-bold text-charcoal"><Star className="h-3 w-3 fill-amber-400 text-amber-400" />{food.rating}</span></div><div className="p-2"><h3 className="mt-1 text-sm font-bold">{food.name}</h3><p className="mt-1 line-clamp-2 text-[11px] leading-5 text-ink/55">{food.description}</p><div className="mt-4 flex items-center justify-between"><span className="text-base font-bold">${food.price.toFixed(2)}</span><button type="button" onClick={() => addToCart(food)} className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-brand to-brand-hover px-3 py-2 text-[10px] font-bold text-white transition hover:shadow-soft"><Plus className="h-3 w-3" /> Add to Cart</button></div></div></article>)}
+              {visibleFoods.map((food) => <article key={food.name} className="group overflow-hidden rounded-3xl bg-white/80 p-3 shadow-[0_10px_25px_rgba(31,41,55,0.05)] transition hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(31,41,55,0.1)]"><div className="relative overflow-hidden rounded-2xl"><img src={imageUrl(food.image)} alt={food.name} className="h-40 w-full object-cover transition duration-500 group-hover:scale-105" /><span className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[10px] font-bold text-charcoal"><Star className="h-3 w-3 fill-amber-400 text-amber-400" />{food.rating}</span></div><div className="p-2"><h3 className="mt-1 text-sm font-bold">{food.name}</h3><p className="mt-1 line-clamp-2 text-[11px] leading-5 text-ink/55">{food.description}</p><div className="mt-4 flex items-center justify-between"><span className="text-base font-bold">{formatINR(food.price)}</span><button type="button" onClick={() => addToCart(food)} className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-brand to-brand-hover px-3 py-2 text-[10px] font-bold text-white transition hover:shadow-soft"><Plus className="h-3 w-3" /> Add to Cart</button></div></div></article>)}
             </div>
           </section>
             </>
@@ -390,7 +394,7 @@ export default function UserDashboard({ user, onExit }) {
         <aside className="border-l border-white/80 px-5 py-8 lg:px-6">
           <div className="space-y-6 lg:sticky lg:top-28">
             <section><div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-bold">Recent locations</h2><button type="button" className="text-[10px] font-bold text-brand-hover">View map</button></div><MiniMap /></section>
-            <section><div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-bold">Recent orders</h2><button type="button" className="text-[10px] font-bold text-brand-hover">See all</button></div><div className="space-y-3">{recentOrders.map((order) => <article key={`${order.date}-${order.item}`} className="rounded-2xl bg-white/75 p-3 shadow-sm"><p className="text-[10px] text-ink/45">{order.date}</p><div className="mt-2 flex items-start gap-2"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-brand-light text-brand"><ShoppingBag className="h-4 w-4" /></span><div className="min-w-0 flex-1"><p className="truncate text-xs font-bold">{order.restaurant}</p><p className="mt-0.5 truncate text-[11px] text-ink/55">{order.item}</p></div><span className="text-xs font-bold">{order.price}</span></div><div className="mt-3 flex items-center justify-between"><span className={`text-[10px] font-semibold ${order.status === 'On the way' ? 'text-blue-600' : 'text-green-600'}`}>{order.status}</span><button type="button" onClick={() => setActiveNav('Menu')} className="inline-flex items-center gap-1 rounded-full bg-brand-light px-2.5 py-1.5 text-[10px] font-bold text-brand-hover transition hover:bg-brand hover:text-white"><Repeat2 className="h-3 w-3" /> Reorder</button></div></article>)}</div></section>
+            <section><div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-bold">Recent orders</h2><button type="button" className="text-[10px] font-bold text-brand-hover">See all</button></div><div className="space-y-3">{recentOrders.map((order) => <article key={`${order.date}-${order.item}`} className="rounded-2xl bg-white/75 p-3 shadow-sm"><p className="text-[10px] text-ink/45">{order.date}</p><div className="mt-2 flex items-start gap-2"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-brand-light text-brand"><ShoppingBag className="h-4 w-4" /></span><div className="min-w-0 flex-1"><p className="truncate text-xs font-bold">{order.restaurant}</p><p className="mt-0.5 truncate text-[11px] text-ink/55">{order.item}</p></div><span className="text-xs font-bold">{formatINR(order.price)}</span></div><div className="mt-3 flex items-center justify-between"><span className={`text-[10px] font-semibold ${order.status === 'On the way' ? 'text-blue-600' : 'text-green-600'}`}>{order.status}</span><button type="button" onClick={() => setActiveNav('Menu')} className="inline-flex items-center gap-1 rounded-full bg-brand-light px-2.5 py-1.5 text-[10px] font-bold text-brand-hover transition hover:bg-brand hover:text-white"><Repeat2 className="h-3 w-3" /> Reorder</button></div></article>)}</div></section>
             <section className="rounded-3xl bg-gradient-to-br from-brand to-[#fb8c47] p-5 text-white shadow-soft"><TrendingUp className="h-6 w-6" /><h2 className="mt-4 text-lg font-bold !text-white">Lunchbox rewards</h2><p className="mt-1 text-xs leading-5 text-white/80">You’re 80 points away from a free meal.</p><div className="mt-4 h-2 overflow-hidden rounded-full bg-white/30"><div className="h-full w-4/5 rounded-full bg-white" /></div><p className="mt-2 text-[10px] font-semibold text-white/80">320 / 400 points</p></section>
             <p className="text-center text-[10px] text-ink/40">{cart.length ? `${cart.length} item${cart.length > 1 ? 's' : ''} ready in your cart` : 'Fresh food, happy moments.'}</p>
           </div>

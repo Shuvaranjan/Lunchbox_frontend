@@ -2,99 +2,103 @@ import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import Img from './Img.jsx'
 import Floaters from './Floaters.jsx'
+import formatINR from '../lib/formatINR.js'
 
 const u = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=800&q=80`
 
 const items = [
   {
-    name: 'Veggie Supreme Pizza',
-    description: 'Roasted vegetables, mozzarella and our signature tomato sauce.',
-    cat: 'Pizza',
-    price: 7.49,
-    old: 9.49,
+    name: 'Kolkata Chicken Biryani',
+    description: 'Fragrant basmati rice layered with spiced chicken and warm Bengali aromatics.',
+    cat: 'Bengali',
+    price: 299,
+    old: 349,
     rating: 4.8,
     reviews: 320,
-    img: u('photo-1513104890138-7c749659a591'),
-    emoji: '🍕',
+    img: u('photo-1589302168068-964664d93dc0'),
+    emoji: '🍛',
   },
   {
-    name: 'Thai Basil Noodles',
-    description: 'Wok-tossed noodles with garden vegetables and fragrant Thai basil.',
-    cat: 'Asian',
-    price: 6.59,
-    rating: 4.7,
-    reviews: 210,
-    img: u('photo-1569718212165-3a8278d5f624'),
-    emoji: '🍜',
-  },
-  {
-    name: 'LUNCHBOX Chicken Burger',
-    description: 'Crispy chicken, fresh lettuce and a creamy house-made sauce.',
-    cat: 'Burgers',
-    price: 5.49,
-    old: 6.49,
+    name: 'Shorshe Ilish',
+    description: 'Tender hilsa-style fish curry with mustard, green chilli, and steamed rice.',
+    cat: 'Bengali',
+    price: 399,
     rating: 4.9,
-    reviews: 410,
-    img: u('photo-1568901346375-23c9450c58cd'),
-    emoji: '🍔',
+    reviews: 245,
+    img: u('photo-1761314036779-84078bec535c'),
+    emoji: '🐟',
   },
   {
-    name: 'Classic Cheeseburger',
-    description: 'Juicy grilled beef, melted cheese and crunchy fresh toppings.',
-    cat: 'Burgers',
-    price: 4.99,
-    rating: 4.6,
-    reviews: 180,
-    img: u('photo-1550547660-d9450f859349'),
-    emoji: '🍔',
-  },
-  {
-    name: 'Margherita Pizza',
-    description: 'A timeless favorite with basil, mozzarella and ripe tomatoes.',
-    cat: 'Pizza',
-    price: 6.99,
-    rating: 4.7,
-    reviews: 260,
-    img: u('photo-1574071318508-1cdbab80d002'),
-    emoji: '🍕',
-  },
-  {
-    name: 'Chocolate Lava Cake',
-    description: 'Warm chocolate cake with a rich, gooey center.',
-    cat: 'Desserts',
-    price: 3.99,
-    old: 4.49,
+    name: 'Kosha Mangsho',
+    description: 'Slow-cooked Bengali mutton in a rich, deeply spiced gravy.',
+    cat: 'Bengali',
+    price: 379,
+    old: 429,
     rating: 4.9,
-    reviews: 150,
-    img: u('photo-1624353365286-3f8d62daad51'),
-    emoji: '🍰',
+    reviews: 380,
+    img: u('photo-1565557623262-b51c2513a641'),
+    emoji: '🍛',
   },
   {
-    name: 'Fresh Mango Smoothie',
-    description: 'A chilled, creamy blend of ripe mangoes and fresh fruit.',
-    cat: 'Drinks',
-    price: 2.99,
-    rating: 4.5,
-    reviews: 95,
-    img: u('photo-1623065422902-30a2d299bbe4'),
-    emoji: '🥤',
-  },
-  {
-    name: 'Sushi Platter',
-    description: 'A colorful selection of fresh rolls made for sharing.',
-    cat: 'Asian',
-    price: 9.99,
+    name: 'Bengali Fish Thali',
+    description: 'A homestyle spread of rice, fish curry, dal, and seasonal sides.',
+    cat: 'Bengali',
+    price: 299,
     rating: 4.8,
-    reviews: 140,
-    img: u('photo-1579871494447-9811cf80d66c'),
-    emoji: '🍣',
+    reviews: 290,
+    img: u('photo-1626777552726-4a6b54c97e46'),
+    emoji: '🍚',
+  },
+  {
+    name: 'Luchi & Aloor Dum',
+    description: 'Fluffy luchi served with gently spiced Bengali potato curry.',
+    cat: 'Bengali',
+    price: 149,
+    old: 179,
+    rating: 4.7,
+    reviews: 215,
+    img: u('photo-1606491956689-2ea866880c84'),
+    emoji: '🥘',
+  },
+  {
+    name: 'Masala Dosa',
+    description: 'Crisp rice crepe filled with spiced potato, served with chutney and sambar.',
+    cat: 'South Indian',
+    price: 129,
+    rating: 4.8,
+    reviews: 275,
+    img: u('photo-1787024231387-edccb8c44700'),
+    emoji: '🥞',
+  },
+  {
+    name: 'Idli, Vada & Sambar',
+    description: 'Steamed idli and crisp vada with coconut chutney and tangy sambar.',
+    cat: 'South Indian',
+    price: 99,
+    rating: 4.7,
+    reviews: 190,
+    img: u('photo-1694849789325-914b71ab4075'),
+    emoji: '🥘',
+  },
+  {
+    name: 'Paneer Butter Masala',
+    description: 'Soft paneer in a creamy North Indian tomato and butter gravy.',
+    cat: 'North Indian',
+    price: 249,
+    old: 299,
+    rating: 4.8,
+    reviews: 225,
+    img: u('photo-1631452180519-c014fe946bc7'),
+    emoji: '🍛',
   },
 ]
 
 const slideVariants = {
   active: { x: '-50%', scale: 1, opacity: 1, zIndex: 2 },
-  previous: { x: '-154%', scale: 0.72, opacity: 0.42, zIndex: 1 },
-  next: { x: '54%', scale: 0.72, opacity: 0.42, zIndex: 1 },
+  previous: { x: '-154%', scale: 0.76, opacity: 0.5, zIndex: 1 },
+  next: { x: '54%', scale: 0.76, opacity: 0.5, zIndex: 1 },
+  hiddenLeft: { x: '-154%', scale: 0.72, opacity: 0, zIndex: 0 },
+  hiddenRight: { x: '54%', scale: 0.72, opacity: 0, zIndex: 0 },
 }
 
 export default function MenuShowcase() {
@@ -127,7 +131,11 @@ export default function MenuShowcase() {
   const getSlideState = (index) => {
     if (index === activeIndex) return 'active'
     if (index === (activeIndex - 1 + visible.length) % visible.length) return 'previous'
-    return 'next'
+    if (index === (activeIndex + 1) % visible.length) return 'next'
+
+    const distanceToPrevious = (activeIndex - index + visible.length) % visible.length
+    const distanceToNext = (index - activeIndex + visible.length) % visible.length
+    return distanceToPrevious < distanceToNext ? 'hiddenLeft' : 'hiddenRight'
   }
 
   return (
@@ -157,9 +165,6 @@ export default function MenuShowcase() {
               </button>
             )}
           </div>
-          <a href="#menu" className="btn-ghost self-start border border-beige/70 sm:self-auto">
-            View Full Menu <span aria-hidden="true">→</span>
-          </a>
         </div>
 
         <div className="mt-12">
@@ -179,8 +184,8 @@ export default function MenuShowcase() {
                       initial={false}
                       animate={state}
                       variants={slideVariants}
-                      transition={{ type: 'spring', stiffness: 260, damping: 28 }}
-                      className={`absolute left-1/2 top-0 h-full w-[88%] max-w-3xl rounded-[2rem] bg-charcoal p-4 text-white shadow-card sm:w-[70%] sm:p-8 ${
+                      transition={{ duration: 0.7, ease: 'easeInOut' }}
+                      className={`menu-showcase-card absolute left-1/2 top-0 h-full w-[88%] max-w-3xl rounded-[2rem] border border-transparent bg-charcoal p-4 text-white shadow-card sm:w-[70%] sm:p-8 ${
                         isActive ? 'pointer-events-auto' : 'pointer-events-none'
                       }`}
                       aria-hidden={!isActive}
@@ -196,8 +201,8 @@ export default function MenuShowcase() {
                             <span className="text-amber-400">★</span> {item.rating} ({item.reviews} reviews)
                           </p>
                           <div className="mt-3 flex items-center justify-center gap-4 sm:mt-5 lg:justify-start">
-                            <span className="text-xl font-bold sm:text-2xl">${item.price.toFixed(2)}</span>
-                            {item.old && <span className="text-sm text-white/45 line-through">${item.old.toFixed(2)}</span>}
+                            <span className="text-xl font-bold sm:text-2xl">{formatINR(item.price)}</span>
+                            {item.old && <span className="text-sm text-white/45 line-through">{formatINR(item.old)}</span>}
                             <button type="button" className="rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-hover">
                               Order Now
                             </button>

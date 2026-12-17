@@ -1,7 +1,7 @@
 import Floaters from './Floaters.jsx'
 
 const perks = [
-  { icon: '🛵', title: 'Free Delivery', text: 'On orders over $20' },
+  { icon: '🛵', title: 'Free Delivery', text: 'On orders over ₹499' },
   { icon: '🔒', title: 'Secure Payment', text: '100% protected' },
   { icon: '🎧', title: '24/7 Support', text: 'We’re here to help' },
 ]
